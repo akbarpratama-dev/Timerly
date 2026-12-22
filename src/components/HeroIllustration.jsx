@@ -1,88 +1,303 @@
-/**
- * HeroIllustration – Minimalist line-art SVG illustration
- * Person sitting on a phone frame, surrounded by plants and molecule nodes.
- * Matches the "Dreamy Gradient Blur" Neo-Brutalist Figma design.
- */
-export default function HeroIllustration({ className = "" }) {
+import { useState, useEffect, useRef, useCallback } from "react";
+
+import bgImg from "../assets/hero/background.png";
+import lampImg from "../assets/hero/lamp.png";
+import lampRaysImg from "../assets/hero/lamp-rays.png";
+import timerFrameImg from "../assets/hero/timer-frame.png";
+import characterBodyImg from "../assets/hero/character-body.png";
+import characterHeadImg from "../assets/hero/character-head.png";
+import characterHandImg from "../assets/hero/character-hand.png";
+import laptopImg from "../assets/hero/laptop.png";
+import booksImg from "../assets/hero/books.png";
+import mugImg from "../assets/hero/mug.png";
+import steamImg from "../assets/hero/steam.png";
+import plantImg from "../assets/hero/plant.png";
+import accentsImg from "../assets/hero/accents.png";
+import notesImg from "../assets/hero/notes.png";
+
+const DEMO_MS = 90_000;
+
+function msToDisplay(ms) {
+  const s = Math.max(0, Math.ceil(ms / 1000));
+  return {
+    mm: String(Math.floor(s / 60)).padStart(2, "0"),
+    ss: String(s % 60).padStart(2, "0"),
+  };
+}
+
+export default function HeroIllustration() {
+  const [displayTime, setDisplayTime] = useState({ mm: "01", ss: "30" });
+  const [running, setRunning] = useState(false);
+
+  const artRef = useRef(null);
+  const statusRef = useRef(null);
+  const remainingRef = useRef(DEMO_MS);
+  const deadlineRef = useRef(0);
+  const runningRef = useRef(false);
+  const rafRef = useRef(0);
+  const lastSecRef = useRef(-1);
+
+  const updateDisplay = useCallback((ms) => {
+    const s = Math.max(0, Math.ceil(ms / 1000));
+    if (s === lastSecRef.current) return;
+    lastSecRef.current = s;
+    setDisplayTime(msToDisplay(ms));
+  }, []);
+
+  const announce = useCallback((msg) => {
+    if (statusRef.current) statusRef.current.textContent = msg;
+  }, []);
+
+  const stopTimer = useCallback(() => {
+    if (runningRef.current) {
+      remainingRef.current = Math.max(0, deadlineRef.current - performance.now());
+    }
+    runningRef.current = false;
+    cancelAnimationFrame(rafRef.current);
+    updateDisplay(remainingRef.current);
+  }, [updateDisplay]);
+
+  const tick = useCallback(() => {
+    if (!runningRef.current) return;
+    const r = deadlineRef.current - performance.now();
+    remainingRef.current = Math.max(0, r);
+    updateDisplay(remainingRef.current);
+    if (remainingRef.current <= 0) {
+      runningRef.current = false;
+      setRunning(false);
+      announce("Waktu contoh habis.");
+      return;
+    }
+    rafRef.current = requestAnimationFrame(tick);
+  }, [updateDisplay, announce]);
+
+  const handleToggle = useCallback(() => {
+    if (runningRef.current) {
+      stopTimer();
+      setRunning(false);
+      announce("Timer dijeda.");
+    } else {
+      if (remainingRef.current <= 0) remainingRef.current = DEMO_MS;
+      deadlineRef.current = performance.now() + remainingRef.current;
+      runningRef.current = true;
+      setRunning(true);
+      announce("Timer berjalan.");
+      rafRef.current = requestAnimationFrame(tick);
+    }
+  }, [stopTimer, tick, announce]);
+
+  const handleReset = useCallback(() => {
+    stopTimer();
+    runningRef.current = false;
+    remainingRef.current = DEMO_MS;
+    lastSecRef.current = -1;
+    setRunning(false);
+    setDisplayTime({ mm: "01", ss: "30" });
+    announce("Timer diulang.");
+  }, [stopTimer, announce]);
+
+  /* parallax */
+  useEffect(() => {
+    const art = artRef.current;
+    if (!art) return;
+    const fine = window.matchMedia("(hover:hover) and (pointer:fine)");
+    const reduced = window.matchMedia("(prefers-reduced-motion:reduce)");
+    let pending = 0;
+    const onMove = (e) => {
+      if (reduced.matches || !fine.matches) return;
+      const rect = art.getBoundingClientRect();
+      const x = (e.clientX - rect.left) / rect.width - 0.5;
+      const y = (e.clientY - rect.top) / rect.height - 0.5;
+      cancelAnimationFrame(pending);
+      pending = requestAnimationFrame(() => {
+        art.style.setProperty("--px", `${x * 8}px`);
+        art.style.setProperty("--py", `${y * 6}px`);
+      });
+    };
+    const onLeave = () => {
+      cancelAnimationFrame(pending);
+      art.style.setProperty("--px", "0px");
+      art.style.setProperty("--py", "0px");
+    };
+    art.addEventListener("pointermove", onMove);
+    art.addEventListener("pointerleave", onLeave);
+    return () => {
+      art.removeEventListener("pointermove", onMove);
+      art.removeEventListener("pointerleave", onLeave);
+      cancelAnimationFrame(pending);
+    };
+  }, []);
+
+  /* intersection observer — pause when off-screen */
+  useEffect(() => {
+    const art = artRef.current;
+    if (!art || !("IntersectionObserver" in window)) return;
+    const obs = new IntersectionObserver(([entry]) =>
+      art.classList.toggle("is-offscreen", !entry.isIntersecting)
+    );
+    obs.observe(art);
+    return () => obs.disconnect();
+  }, []);
+
+  /* cleanup RAF on unmount */
+  useEffect(() => {
+    return () => cancelAnimationFrame(rafRef.current);
+  }, []);
+
   return (
-    <svg viewBox="0 0 500 600" fill="none" xmlns="http://www.w3.org/2000/svg" className={className} aria-label="Illustration of a person practicing with a timer">
-      {/* Phone Frame */}
-      <rect x="120" y="60" width="260" height="440" rx="0" stroke="black" strokeWidth="3" fill="none" />
-      <rect x="120" y="60" width="260" height="30" stroke="black" strokeWidth="3" fill="none" />
-      {/* Phone notch */}
-      <rect x="210" y="68" width="80" height="14" rx="0" stroke="black" strokeWidth="2" fill="none" />
+    <>
+      {/* Stage */}
+      <div ref={artRef} className="hero-art" style={{ "--px": "0px", "--py": "0px" }}>
 
-      {/* Screen content lines */}
-      <line x1="160" y1="130" x2="340" y2="130" stroke="black" strokeWidth="2" />
-      <line x1="160" y1="150" x2="300" y2="150" stroke="black" strokeWidth="2" />
-      <line x1="160" y1="170" x2="260" y2="170" stroke="black" strokeWidth="2" />
+        {/* 1 — background */}
+        <img src={bgImg} alt="" className="hero-layer hero-anim-bg-in" draggable={false} />
 
-      {/* Timer display on screen */}
-      <rect x="175" y="200" width="150" height="60" stroke="black" strokeWidth="2.5" fill="none" />
-      <text x="250" y="240" textAnchor="middle" fontFamily="'IBM Plex Mono', monospace" fontSize="28" fontWeight="700" fill="black">
-        02:30
-      </text>
+        {/* 2 — lamp */}
+        <img
+          src={lampImg} alt="" draggable={false}
+          className="hero-layer hero-anim-enter"
+          style={{ animationDelay: "100ms", animationDuration: "550ms" }}
+        />
 
-      {/* Person - sitting cross-legged */}
-      {/* Head */}
-      <circle cx="250" cy="310" r="25" stroke="black" strokeWidth="3" fill="none" />
-      {/* Hair detail */}
-      <path d="M230 295 Q250 275 270 295" stroke="black" strokeWidth="2.5" fill="none" />
-      {/* Body */}
-      <path d="M250 335 L250 400" stroke="black" strokeWidth="3" />
-      {/* Arms */}
-      <path d="M250 360 L210 385 L200 370" stroke="black" strokeWidth="3" fill="none" />
-      <path d="M250 360 L290 385 L300 370" stroke="black" strokeWidth="3" fill="none" />
-      {/* Legs crossed */}
-      <path d="M250 400 L215 430 Q200 440 185 435" stroke="black" strokeWidth="3" fill="none" />
-      <path d="M250 400 L285 430 Q300 440 315 435" stroke="black" strokeWidth="3" fill="none" />
+        {/* 3 — lamp-rays */}
+        <img
+          src={lampRaysImg} alt="" draggable={false}
+          className="hero-layer hero-layer-lamp-rays hero-anim-enter"
+          style={{ animationDelay: "100ms", animationDuration: "550ms" }}
+        />
 
-      {/* Laptop/Book on lap */}
-      <rect x="215" y="385" width="70" height="5" stroke="black" strokeWidth="2" fill="none" />
-      <path d="M215 385 L208 410" stroke="black" strokeWidth="2" />
-      <path d="M285 385 L292 410" stroke="black" strokeWidth="2" />
+        {/* 4 — timer group: parallax > float > frame + HTML overlay */}
+        <div className="hero-timer-parallax">
+          <div className="hero-timer-float">
+            <img src={timerFrameImg} alt="" className="hero-layer" draggable={false} />
+            <div className="hero-timer-content">
+              <div className="hero-timer-header">
+                <span style={{ fontFamily: "'Sora',sans-serif", fontWeight: 800 }}>
+                  Contoh timer
+                </span>
+                <span style={{ fontFamily: "'IBM Plex Mono',monospace", fontWeight: 400 }}>
+                  1 soal · 90 detik
+                </span>
+              </div>
+              <div className="hero-timer-body">
+                <span className="hero-timer-label">SISA WAKTU</span>
+                <div
+                  className="hero-timer-digits"
+                  role="timer"
+                  aria-label={`${displayTime.mm} menit ${displayTime.ss} detik`}
+                >
+                  <span>{displayTime.mm}</span>
+                  <span className="hero-timer-colon">:</span>
+                  <span>{displayTime.ss}</span>
+                </div>
+                <div className="hero-timer-actions">
+                  <div className="hero-timer-divider" />
+                  <div className="hero-timer-buttons">
+                    <button
+                      className="hero-timer-btn-primary"
+                      onClick={handleToggle}
+                      aria-pressed={running}
+                    >
+                      {running ? "Jeda" : "Jalankan"}
+                    </button>
+                    <button className="hero-timer-btn-link" onClick={handleReset}>
+                      Ulangi
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
 
-      {/* Plant - left side */}
-      <rect x="50" y="450" width="50" height="60" stroke="black" strokeWidth="3" fill="none" />
-      {/* Stem & leaves */}
-      <path d="M75 450 L75 400" stroke="black" strokeWidth="2.5" />
-      <path d="M75 430 Q55 410 65 390" stroke="black" strokeWidth="2" fill="none" />
-      <path d="M75 420 Q95 400 85 380" stroke="black" strokeWidth="2" fill="none" />
-      <path d="M75 410 Q55 390 60 370" stroke="black" strokeWidth="2" fill="none" />
-      <path d="M75 400 Q90 385 88 365" stroke="black" strokeWidth="2" fill="none" />
+        {/* 5 — character-body (wrapper carries entrance, inner is static) */}
+        <div
+          className="hero-layer hero-anim-enter"
+          style={{ animationDelay: "140ms", animationDuration: "600ms" }}
+        >
+          <img src={characterBodyImg} alt="" className="hero-layer" draggable={false} />
+        </div>
 
-      {/* Plant - right side (small succulent in pot) */}
-      <rect x="400" y="120" width="45" height="40" stroke="black" strokeWidth="2.5" fill="none" />
-      {/* Succulent leaves */}
-      <path d="M422 120 Q410 95 415 80" stroke="black" strokeWidth="2" fill="none" />
-      <path d="M422 120 Q435 95 430 80" stroke="black" strokeWidth="2" fill="none" />
-      <path d="M422 120 Q398 100 405 85" stroke="black" strokeWidth="2" fill="none" />
-      <path d="M422 120 Q445 100 440 85" stroke="black" strokeWidth="2" fill="none" />
+        {/* 6 — character-head (wrapper entrance, inner nods) */}
+        <div
+          className="hero-layer hero-anim-enter"
+          style={{ animationDelay: "140ms", animationDuration: "600ms" }}
+        >
+          <img src={characterHeadImg} alt="" className="hero-layer hero-layer-nod" draggable={false} />
+        </div>
 
-      {/* Molecule nodes top-right */}
-      <circle cx="420" cy="230" r="8" stroke="black" strokeWidth="2.5" fill="none" />
-      <circle cx="460" cy="200" r="6" stroke="black" strokeWidth="2" fill="none" />
-      <circle cx="470" cy="260" r="5" stroke="black" strokeWidth="2" fill="none" />
-      <line x1="426" y1="224" x2="455" y2="204" stroke="black" strokeWidth="2" />
-      <line x1="426" y1="236" x2="466" y2="257" stroke="black" strokeWidth="2" />
-      <line x1="464" y1="204" x2="468" y2="256" stroke="black" strokeWidth="2" />
+        {/* 7 — character-hand (wrapper entrance, inner types) */}
+        <div
+          className="hero-layer hero-anim-enter"
+          style={{ animationDelay: "140ms", animationDuration: "600ms" }}
+        >
+          <img src={characterHandImg} alt="" className="hero-layer hero-layer-typing" draggable={false} />
+        </div>
 
-      {/* Molecule nodes bottom-right */}
-      <circle cx="430" cy="420" r="7" stroke="black" strokeWidth="2.5" fill="none" />
-      <circle cx="470" cy="390" r="5" stroke="black" strokeWidth="2" fill="none" />
-      <circle cx="480" cy="450" r="4" stroke="black" strokeWidth="2" fill="none" />
-      <line x1="435" y1="415" x2="466" y2="393" stroke="black" strokeWidth="2" />
-      <line x1="436" y1="425" x2="477" y2="447" stroke="black" strokeWidth="2" />
+        {/* 8 — laptop */}
+        <div
+          className="hero-layer hero-anim-enter"
+          style={{ animationDelay: "140ms", animationDuration: "600ms" }}
+        >
+          <img src={laptopImg} alt="" className="hero-layer" draggable={false} />
+        </div>
 
-      {/* Floating book/shelf - bottom right */}
-      <rect x="390" y="480" width="80" height="15" stroke="black" strokeWidth="2.5" fill="none" />
-      <path d="M395 480 L415 455 L440 455 L420 480" stroke="black" strokeWidth="2" fill="none" />
-      <path d="M445 480 L450 460 L465 460 L460 480" stroke="black" strokeWidth="2" fill="none" />
+        {/* 9 — books */}
+        <img
+          src={booksImg} alt="" draggable={false}
+          className="hero-layer hero-anim-enter"
+          style={{ animationDelay: "280ms", animationDuration: "550ms" }}
+        />
 
-      {/* Small decorative dots */}
-      <circle cx="100" cy="180" r="3" fill="black" />
-      <circle cx="110" cy="300" r="2" fill="black" />
-      <circle cx="470" cy="320" r="2.5" fill="black" />
-    </svg>
+        {/* 10 — mug */}
+        <img
+          src={mugImg} alt="" draggable={false}
+          className="hero-layer hero-anim-enter"
+          style={{ animationDelay: "320ms", animationDuration: "550ms" }}
+        />
+
+        {/* 11 — steam */}
+        <img src={steamImg} alt="" className="hero-layer hero-layer-steam" draggable={false} />
+
+        {/* 12 — plant */}
+        <img
+          src={plantImg} alt="" draggable={false}
+          className="hero-layer hero-anim-enter"
+          style={{ animationDelay: "350ms", animationDuration: "550ms" }}
+        />
+
+        {/* 13 — accents (counter-parallax wrapper) */}
+        <div className="hero-accent-parallax">
+          <img src={accentsImg} alt="" className="hero-layer hero-layer-accent" draggable={false} />
+        </div>
+
+        {/* 14 — notes */}
+        <img
+          src={notesImg} alt="" draggable={false}
+          className="hero-layer hero-anim-enter"
+          style={{ animationDelay: "360ms", animationDuration: "550ms" }}
+        />
+
+        {/* SR status announcements */}
+        <div ref={statusRef} className="sr-only" aria-live="polite" aria-atomic="true" />
+      </div>
+
+      {/* Mobile external controls — hidden on md+ */}
+      <div className="md:hidden mt-4 flex items-center gap-6 justify-center">
+        <button
+          className="font-heading font-black normal-case text-sm px-5 py-2.5 bg-primary border-3 border-black shadow-neo hover:-translate-x-0.5 hover:-translate-y-0.5 active:translate-x-1 active:translate-y-1 active:shadow-none transition-all duration-150"
+          onClick={handleToggle}
+          aria-pressed={running}
+        >
+          {running ? "Jeda" : "Jalankan"}
+        </button>
+        <button
+          className="font-mono text-sm underline underline-offset-4 hover:opacity-60 transition-opacity"
+          onClick={handleReset}
+        >
+          Ulangi
+        </button>
+      </div>
+    </>
   );
 }

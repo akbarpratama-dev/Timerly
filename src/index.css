@@ -53,3 +53,384 @@
 .dreamy-bg {
   background-color: #ffedd2;
 }
+
+/* ═══════════════════════════════════════
+   HERO ILLUSTRATION — keyframes
+═══════════════════════════════════════ */
+
+@keyframes hero-bg-in {
+  from { opacity: 0; transform: translateY(12px) scale(.98); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes hero-enter {
+  0%   { opacity: 0; translate: 0 14px; }
+  75%  { opacity: 1; translate: 0 -2px; }
+  100% { opacity: 1; translate: 0 0; }
+}
+@keyframes hero-float {
+  0%, 100% { translate: 0 0; }
+  50%       { translate: 0 -4px; }
+}
+@keyframes hero-nod {
+  0%, 100% { rotate: 0deg; }
+  50%      { rotate: .35deg; }
+}
+@keyframes hero-type {
+  0%, 100% { translate: 0 0; }
+  50%      { translate: 0 -1px; }
+}
+@keyframes hero-steam {
+  0%   { opacity: .1; translate: 0 3px; }
+  35%  { opacity: 1; }
+  100% { opacity: 0; translate: 0 -7px; }
+}
+@keyframes hero-lamp-pulse {
+  0%, 100% { opacity: .65; }
+  50%      { opacity: 1; }
+}
+@keyframes hero-accent {
+  0%        { opacity: 0; scale: .82; }
+  12%, 100% { opacity: 1; scale: 1; }
+  60%       { opacity: .75; scale: .96; }
+}
+@keyframes hero-blink {
+  50% { opacity: .3; }
+}
+
+/* ═══════════════════════════════════════
+   HERO ILLUSTRATION — stage & layers
+═══════════════════════════════════════ */
+
+.hero-art {
+  position: relative;
+  aspect-ratio: 1647 / 928;
+  isolation: isolate;
+  container-type: inline-size;
+  --px: 0px;
+  --py: 0px;
+}
+
+@media (max-width: 767px) {
+  .hero-art {
+    max-width: 680px;
+    width: 100%;
+    margin: 0 auto;
+  }
+}
+
+.hero-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  display: block;
+  object-fit: contain;
+}
+
+/* entrance */
+.hero-anim-bg-in {
+  animation: hero-bg-in 450ms cubic-bezier(.2,.85,.25,1) both;
+}
+.hero-anim-enter {
+  animation: hero-enter 550ms cubic-bezier(.2,.85,.25,1) both;
+}
+
+/* person group gets slightly longer duration */
+.hero-person-group {
+  animation: hero-enter 600ms 140ms cubic-bezier(.2,.85,.25,1) both;
+}
+
+/* ═══════════════════════════════════════
+   HERO ILLUSTRATION — timer group
+═══════════════════════════════════════ */
+
+.hero-timer-parallax {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transform: translate(var(--px), var(--py));
+  transition: transform 160ms ease-out;
+  animation: hero-enter 650ms 80ms cubic-bezier(.2,.85,.25,1) both;
+}
+
+.hero-timer-float {
+  position: absolute;
+  inset: 0;
+  animation: hero-float 4s 800ms ease-in-out infinite;
+}
+
+/* pause float when interacting with timer controls */
+.hero-timer-float:focus-within,
+.hero-timer-float:has(.hero-timer-btn-primary:hover) {
+  animation-play-state: paused;
+}
+.hero-timer-parallax:focus-within,
+.hero-timer-parallax:has(.hero-timer-btn-primary:hover) {
+  transition: none;
+}
+
+.hero-timer-content {
+  position: absolute;
+  left: 46.25%;
+  top: 13.35%;
+  width: 38.2%;
+  height: 47.6%;
+  transform: skewY(-4.2deg);
+  transform-origin: top left;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  color: #111;
+  font-family: 'IBM Plex Mono', monospace;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.hero-timer-content button {
+  pointer-events: auto;
+}
+
+.hero-timer-header {
+  height: 15.5%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 4.8%;
+  white-space: nowrap;
+  font-size: 1.75cqw;
+  gap: 3%;
+  font-weight: 800;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.hero-timer-header span:last-child {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 1.42cqw;
+  font-weight: 400;
+}
+
+.hero-timer-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 5.5% 5.5% 4%;
+}
+
+.hero-timer-label {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 1.48cqw;
+  font-weight: 700;
+  letter-spacing: .12em;
+  color: #938f8b;
+  text-transform: uppercase;
+}
+
+.hero-timer-digits {
+  font-size: 9.1cqw;
+  font-weight: 900;
+  line-height: .97;
+  letter-spacing: -.07em;
+  font-variant-numeric: tabular-nums;
+  display: flex;
+  gap: .5cqw;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  white-space: nowrap;
+  font-family: 'Sora', Arial, sans-serif;
+}
+
+.hero-timer-colon {
+  color: #918d88;
+  animation: hero-blink 1.6s steps(1, end) infinite;
+}
+
+.hero-timer-actions {
+  width: 85%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+  transform: translateX(3%);
+}
+
+.hero-timer-divider {
+  width: 100%;
+  height: .28cqw;
+  background: #111;
+  margin-bottom: 3.2%;
+}
+
+.hero-timer-buttons {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 4cqw;
+}
+
+.hero-timer-btn-primary {
+  position: relative;
+  font-size: 1.62cqw;
+  font-weight: 800;
+  font-family: 'Sora', sans-serif;
+  text-transform: none;
+  letter-spacing: 0;
+  background: #fcd34d;
+  border: .24cqw solid #111;
+  box-shadow: .55cqw .55cqw 0 #111;
+  border-radius: .3cqw;
+  padding: 1.15cqw 2.45cqw;
+  cursor: pointer;
+  transition: transform 120ms, box-shadow 120ms;
+}
+
+.hero-timer-btn-primary:hover {
+  transform: translate(-.2cqw, -.2cqw);
+  box-shadow: .75cqw .75cqw 0 #111;
+}
+
+.hero-timer-btn-primary:active {
+  transform: translate(.45cqw, .45cqw);
+  box-shadow: .1cqw .1cqw 0 #111;
+}
+
+.hero-timer-btn-link {
+  background: transparent;
+  border: none;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 1.62cqw;
+  text-transform: none;
+  letter-spacing: 0;
+  text-decoration: underline;
+  text-underline-offset: .2em;
+  cursor: pointer;
+  color: #111;
+}
+
+/* ═══════════════════════════════════════
+   HERO ILLUSTRATION — idle animations
+═══════════════════════════════════════ */
+
+.hero-layer-lamp-rays {
+  animation: hero-lamp-pulse 4s 700ms ease-in-out infinite both;
+}
+
+.hero-layer-nod {
+  transform-origin: 38% 60%;
+  animation: hero-nod 5s 1s ease-in-out infinite;
+}
+
+.hero-layer-typing {
+  transform-origin: 39% 86%;
+  animation: hero-type .85s 1s steps(2, end) infinite;
+}
+
+.hero-layer-steam {
+  transform-origin: 72% 73%;
+  animation: hero-steam 2.7s 700ms ease-in-out infinite both;
+}
+
+.hero-layer-accent {
+  transform-origin: 91% 23%;
+  animation: hero-accent 3.5s 650ms ease-in-out infinite both;
+}
+
+/* ═══════════════════════════════════════
+   HERO ILLUSTRATION — accent parallax
+═══════════════════════════════════════ */
+
+.hero-accent-parallax {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transform: translate(calc(var(--px) * -0.8), calc(var(--py) * -0.8));
+  transition: transform 160ms ease-out;
+}
+
+/* ═══════════════════════════════════════
+   HERO ILLUSTRATION — off-screen pause
+═══════════════════════════════════════ */
+
+.hero-art.is-offscreen *,
+.hero-art.is-offscreen *::before,
+.hero-art.is-offscreen *::after {
+  animation-play-state: paused !important;
+}
+
+/* ═══════════════════════════════════════
+   HERO ILLUSTRATION — reduced motion
+═══════════════════════════════════════ */
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-art *,
+  .hero-art *::before,
+  .hero-art *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  .hero-timer-parallax,
+  .hero-accent-parallax {
+    transform: none !important;
+  }
+  .hero-layer-steam,
+  .hero-layer-lamp-rays {
+    opacity: 1;
+  }
+}
+
+/* ═══════════════════════════════════════
+   HERO ILLUSTRATION — mobile timer font
+═══════════════════════════════════════ */
+
+@media (max-width: 767px) {
+  .hero-timer-btn-primary,
+  .hero-timer-btn-link {
+    font-size: 2.25cqw;
+    min-height: 24px;
+  }
+  .hero-timer-btn-primary {
+    padding: .8cqw 1.8cqw;
+  }
+  .hero-timer-header {
+    font-size: 2cqw;
+  }
+  .hero-timer-label {
+    font-size: 1.75cqw;
+  }
+}
+
+/* ═══════════════════════════════════════
+   YELLOW BLOCK WIPE TRANSITION
+═══════════════════════════════════════ */
+
+.hero-wipe {
+  position: fixed;
+  z-index: 999;
+  inset: 0;
+  background: #fcd34d;
+  border-right: 12px solid #000;
+  transform: translateX(-105%);
+  pointer-events: none;
+}
+.hero-wipe.cover {
+  transform: translateX(0);
+  transition: transform .26s cubic-bezier(.7,0,.3,1);
+}
+.hero-wipe.exit {
+  transform: translateX(105%);
+  transition: transform .26s cubic-bezier(.7,0,.3,1);
+}
+
+/* sr-only utility (if not in Tailwind output) */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
