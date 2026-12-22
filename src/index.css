@@ -108,12 +108,12 @@
   container-type: inline-size;
   --px: 0px;
   --py: 0px;
+  width: 100%;
 }
 
 @media (max-width: 767px) {
   .hero-art {
     max-width: 680px;
-    width: 100%;
     margin: 0 auto;
   }
 }
