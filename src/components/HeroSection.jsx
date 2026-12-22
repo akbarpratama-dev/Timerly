@@ -40,11 +40,9 @@ export default function HeroSection({ onStart }) {
             <motion.h1
               custom={0}
               variants={fadeUp}
-              className="font-heading font-black normal-case text-[2.75rem] sm:text-6xl md:text-7xl lg:text-[5rem] leading-[0.9] tracking-tight"
+              className="font-heading font-black normal-case text-[4rem] sm:text-7xl md:text-8xl lg:text-[6.5rem] leading-[0.88] tracking-tight"
             >
-              Latihan soal.
-              <br />
-              Kuasai waktunya.
+              Timerly
             </motion.h1>
 
             <motion.p
@@ -52,9 +50,8 @@ export default function HeroSection({ onStart }) {
               variants={fadeUp}
               className="font-mono text-base md:text-[0.95rem] leading-relaxed max-w-[460px] text-black/75"
             >
-              Biasakan diri dengan batas waktu ujian. Siapkan soal latihanmu,
-              tentukan waktu untuk tiap soal, lalu lihat berapa lama kamu
-              mengerjakannya.
+              Ujian ada batas waktunya. Latihan harusnya juga. Kamu atur soal
+              dan durasinya sendiri, lalu lihat hasilnya habis sesi.
             </motion.p>
 
             <motion.div custom={2} variants={fadeUp}>
