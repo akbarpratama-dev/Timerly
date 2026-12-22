@@ -50,8 +50,9 @@ export default function HeroSection({ onStart }) {
               variants={fadeUp}
               className="font-mono text-base md:text-[0.95rem] leading-relaxed max-w-[460px] text-black/75"
             >
-              Ujian ada batas waktunya. Latihan harusnya juga. Kamu atur soal
-              dan durasinya sendiri, lalu lihat hasilnya habis sesi.
+              Biasakan dirimu dengan batas waktu ujian. Siapkan soal latihanmu,
+              tentukan waktu untuk tiap soal, lalu lihat berapa lama kamu
+              mengerjakannya.
             </motion.p>
 
             <motion.div custom={2} variants={fadeUp}>
